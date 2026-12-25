@@ -7,29 +7,44 @@ const list=document.querySelector('#video-list'), dialog=document.querySelector(
 const NS='http://www.w3.org/2000/svg';
 for(const v of videos){const b=document.createElement('button');b.type='button';b.className='video-card';b.setAttribute('aria-label','播放影片：'+v.title);if(v.rect){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',v.rect.join(' '));svg.setAttribute('class','art');svg.setAttribute('aria-hidden','true');const im=document.createElementNS(NS,'image');im.setAttribute('href',ART);im.setAttribute('width','941');im.setAttribute('height','1672');svg.append(im);b.append(svg);const c=document.createElement('canvas');c.className='moving';c.dataset.rect=v.rect.join(',');c.dataset.mode=v.mode;c.setAttribute('aria-hidden','true');b.append(c);}else{b.classList.add('extra-card');const im=document.createElement('img');im.src=v.cover||'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';im.alt='';b.append(im);const t=document.createElement('span');t.textContent=v.title;b.append(t);}b.addEventListener('click',()=>{trigger=b;document.querySelector('#player-title').textContent=v.title;fallback.href='https://www.youtube.com/shorts/'+v.id;const f=document.createElement('iframe');f.referrerPolicy='strict-origin-when-cross-origin';f.title=v.title;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture; web-share';f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+v.id+'?playsinline=1&rel=0&mute=1';host.replaceChildren(f);dialog.showModal();document.body.classList.add('playing');document.querySelector('#close-player').focus();});list.append(b);}
 document.querySelector('#close-player').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});dialog.addEventListener('close',()=>{host.replaceChildren();document.body.classList.remove('playing');trigger?.focus();});
-// Local, gentle deformation of the approved illustration; all text and controls stay fixed.
-const vs=`attribute vec2 a;varying vec2 v;void main(){v=vec2(.5+a.x*.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
-const fs=`precision highp float;varying vec2 v;uniform sampler2D tex;uniform vec4 rect;uniform float t;uniform float mode;
-float weight(vec2 p,vec2 c,vec2 r){return 1.-smoothstep(.16,1.,length((p-c)/r));}
-vec2 move(vec2 p,vec2 c,vec2 r,vec2 d){return p-d*weight(p,c,r);}
-vec2 sway(vec2 p,vec2 c,vec2 r,vec2 pivot,float a){vec2 q=p-pivot;float s=sin(a),co=cos(a);vec2 z=vec2(co*q.x+s*q.y,-s*q.x+co*q.y)+pivot;return mix(p,z,weight(p,c,r));}
-void main(){vec2 p=rect.xy+v*rect.zw;float tau=6.2831853; if(mode<.5){
-p=sway(p,vec2(152.,178.),vec2(76.,101.),vec2(152.,91.),.048*sin(t*tau/4.8));
-p=sway(p,vec2(788.,178.),vec2(76.,101.),vec2(788.,91.),.044*sin(t*tau/5.5+1.3));
-p=sway(p,vec2(64.,362.),vec2(61.,83.),vec2(63.,301.),.045*sin(t*tau/4.3+.4));
-p=sway(p,vec2(835.,365.),vec2(44.,86.),vec2(833.,300.),.05*sin(t*tau/4.7+1.1));
-p=move(p,vec2(765.,407.),vec2(60.,59.),vec2(9.*sin(t*tau/3.9+(p.y-380.)*.035),4.*sin(t*tau/4.6)));
-p=move(p,vec2(372.,556.),vec2(112.,63.),vec2(8.*sin(t*tau/2.7),2.*sin(t*tau/2.7+.7)));
-p=move(p,vec2(241.,601.),vec2(64.,49.),vec2(4.*sin(t*tau/3.1+1.),4.*sin(t*tau/3.1)));
-p=sway(p,vec2(513.,481.),vec2(76.,73.),vec2(493.,444.),.055*sin(t*tau/3.3));
-p=move(p,vec2(620.,558.),vec2(65.,43.),vec2(4.*sin(t*tau/2.9+2.),4.*sin(t*tau/2.9+1.)));
-p=move(p,vec2(728.,626.),vec2(66.,48.),vec2(4.*sin(t*tau/3.2+.6),3.*sin(t*tau/3.2)));
-}else if(mode<1.5){p=move(p,vec2(143.,1373.),vec2(40.,51.),vec2(6.*sin(t*tau/3.8+p.y*.022),3.*sin(t*tau/4.2)));p=move(p,vec2(183.,1370.),vec2(32.,44.),vec2(5.*sin(t*tau/4.1+1.),2.*sin(t*tau/3.9)));}else{p=move(p,vec2(546.,1385.),vec2(49.,62.),vec2(7.*sin(t*tau/4.4+p.y*.028),3.*sin(t*tau/4.6)));p=sway(p,vec2(620.,1408.),vec2(55.,51.),vec2(665.,1398.),.06*sin(t*tau/3.4));}gl_FragColor=texture2D(tex,clamp(p/vec2(941.,1672.),vec2(0.),vec2(1.)));}`;
-const mq=matchMedia('(prefers-reduced-motion: reduce)'),toggle=document.querySelector('#motion-toggle');let paused=false, surfaces=[], raf=0,last=-100,phase=0,prev=0;
-function shader(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
-function surface(c,img){const gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false,powerPreference:'low-power'});if(!gl)return null;const program=gl.createProgram();gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);const rect=c.dataset.rect.split(',').map(Number);gl.uniform4fv(gl.getUniformLocation(program,'rect'),rect);gl.uniform1f(gl.getUniformLocation(program,'mode'),Number(c.dataset.mode));gl.uniform1i(gl.getUniformLocation(program,'tex'),0);const time=gl.getUniformLocation(program,'t');let shown=true;const io=new IntersectionObserver(es=>{shown=es[0].isIntersecting;});io.observe(c);c.addEventListener('webglcontextlost',e=>{e.preventDefault();c.style.visibility='hidden';});return {c,draw(t){if(gl.isContextLost()||!shown)return;const width=Math.max(1,Math.min(rect[2],Math.round(c.clientWidth*Math.min(devicePixelRatio||1,2))));const height=Math.max(1,Math.round(width*rect[3]/rect[2]));if(c.width!==width||c.height!==height){c.width=width;c.height=height;gl.viewport(0,0,width,height);}gl.uniform1f(time,t);gl.drawArrays(gl.TRIANGLES,0,6);c.style.visibility='visible';}};}
-function frame(now){raf=0;if(paused||mq.matches||document.hidden)return;if(prev)phase+=2*Math.min((now-prev)/1000,.1);prev=now;if(now-last>32){last=now;surfaces.forEach(s=>s.draw(phase));}raf=requestAnimationFrame(frame);}
-function run(){if(!raf&&!paused&&!mq.matches&&!document.hidden){prev=0;raf=requestAnimationFrame(frame);}}
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0;prev=0;surfaces.forEach(s=>{s.c.style.visibility='hidden';});}
-toggle.addEventListener('click',()=>{paused=!paused;toggle.textContent=paused?'播放動畫':'暫停動畫';toggle.setAttribute('aria-pressed',String(paused));if(paused)stop();else run();});document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else run();});mq.addEventListener('change',()=>{if(mq.matches)stop();else run();});const pic=new Image();pic.onload=()=>{for(const c of document.querySelectorAll('.moving')){try{const s=surface(c,pic);if(s)surfaces.push(s);}catch(e){console.warn('動畫備援：',e);}}if(surfaces.length){document.body.classList.add('motion-ready');run();}};pic.src=ART;
+// Two fixed cel-animation frames: A = approved artwork; B = matching transparent raster overlay.
+// The overlay is drawn once at its original size. Playback changes visibility only.
+const FRAME_B='assets/folk-poster-frame-b.webp';
+const FRAME_MS=500;
+const mq=matchMedia('(prefers-reduced-motion: reduce)'),toggle=document.querySelector('#motion-toggle');
+let paused=false, surfaces=[], timer=null, isB=false;
+function showFrame(b){
+  isB=b;
+  surfaces.forEach(c=>{c.style.visibility=b?'visible':'hidden';});
+}
+function stop(){
+  if(timer!==null){clearInterval(timer);timer=null;}
+  showFrame(false);
+}
+function run(){
+  if(timer!==null||paused||mq.matches||document.hidden||!surfaces.length)return;
+  showFrame(false);
+  timer=setInterval(()=>showFrame(!isB),FRAME_MS);
+}
+toggle.addEventListener('click',()=>{
+  paused=!paused;
+  toggle.textContent=paused?'播放動畫':'暫停動畫';
+  toggle.setAttribute('aria-pressed',String(paused));
+  if(paused)stop();else run();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else run();});
+mq.addEventListener('change',()=>{if(mq.matches)stop();else run();});
+const frameB=new Image();
+frameB.onload=()=>{
+  for(const c of document.querySelectorAll('.moving')){
+    const r=c.dataset.rect.split(',').map(Number);
+    const ctx=c.getContext('2d');
+    if(!ctx)continue;
+    c.width=r[2];c.height=r[3];
+    ctx.drawImage(frameB,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);
+    surfaces.push(c);
+  }
+  if(surfaces.length){document.body.classList.add('motion-ready');run();}
+};
+frameB.src=FRAME_B;
 </script></body></html>
