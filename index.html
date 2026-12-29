@@ -11,7 +11,18 @@
 .group-cta-arrow{font-size:clamp(31px,9vw,54px);font-weight:900;line-height:.9;margin-left:auto;flex:none;color:#ffe485}
 .order.group-cta:active{box-shadow:inset 0 0 0 3px #ffdc77,inset 0 -3px 0 #075821,0 1px 0 #792314;transform:translateY(2px)}
 @media(max-width:350px){.order.group-cta{gap:5px;padding-left:9px;padding-right:9px}.group-line-icon{width:38px}.group-cta-arrow{font-size:28px}}
-</style></head><body><main class="flyer"><h1 class="sr-only">蕾蕾水餃｜用心包好每一顆</h1><section class="hero" aria-label="品牌介紹與六大特色"><svg class="art" viewBox="0 0 941 1150" role="img" aria-label="彩色山東民俗年畫，一家人手工包水餃"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg><canvas class="moving" data-rect="0,0,941,740" data-mode="0" aria-hidden="true"></canvas><h2 class="sr-only">一看就懂的特色</h2><ul class="sr-only"><li>手工擀皮：現在很少人還自己擀皮</li><li>黑豬肉：用料實在、口感更香</li><li>新鮮食材：熟識農家栽種</li><li>大顆水餃：份量飽滿、吃得過癮</li><li>當天現包：新鮮製作、不是提前囤貨</li><li>純正山東味：台灣少見的獨特口味</li></ul></section><div class="order-area"><a class="order group-cta" href="https://line.me/ti/g/DFENGFLWju" aria-label="加入 LINE 群組下單"><svg class="group-line-icon" viewBox="0 0 72 64" aria-hidden="true"><path fill="#fff7de" d="M36 3C17 3 3 15 3 29c0 13 12 24 28 26l-2 7c-.4 1.2 1.1 1.5 2.2.8C54 51 69 41 69 29 69 15 55 3 36 3Z"/><text x="36" y="36" font-family="Arial,sans-serif" font-size="19" font-weight="900" text-anchor="middle" fill="#087a31">LINE</text></svg><span class="group-cta-copy"><strong>加入 LINE 群組下單</strong><small>查看口味・開單通知・直接訂購</small></span><span class="group-cta-arrow" aria-hidden="true">›</span></a></div><section aria-labelledby="video-heading"><h2 id="video-heading" class="sr-only">影片介紹</h2><svg class="art heading-art" viewBox="0 1255 941 65" aria-hidden="true"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg><div class="videos"><div class="video-grid" id="video-list"></div></div></section><footer class="footer"><svg viewBox="14 1578 160 94" aria-hidden="true"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg><div class="footer-mid"><a href="https://youtube.com/@michelange_lo" target="_blank" rel="noopener">創作者作品集 ↗</a><button type="button" id="motion-toggle" aria-pressed="false">暫停動畫</button></div><svg viewBox="766 1578 160 94" aria-hidden="true"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg></footer></main><dialog id="player-dialog" aria-labelledby="player-title"><div class="modal-head"><span id="player-title"></span><button id="close-player" type="button" aria-label="關閉影片">✕</button></div><div id="player-host"></div><a id="youtube-fallback" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></dialog><script>
+
+/* Direct attention to the group invitation; keep the main illustration static. */
+.order.group-cta{animation:group-invite-glow 2.2s ease-in-out infinite;will-change:filter}
+.group-cta-copy strong{font-size:clamp(19px,6vw,36px)}
+@keyframes group-invite-glow{
+  0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 3px #ffdc77,inset 0 -7px 0 #075821,0 4px 0 #792314}
+  50%{filter:brightness(1.16);box-shadow:inset 0 0 0 4px #fff0a1,inset 0 -7px 0 #075821,0 4px 0 #792314,0 0 0 4px #f6d15e,0 0 12px 3px #e8a82b66}
+}
+.order.group-cta:active{animation:none}
+body.motion-paused .order.group-cta{animation:none}
+@media(prefers-reduced-motion:reduce){.order.group-cta{animation:none}}
+</style></head><body><main class="flyer"><h1 class="sr-only">蕾蕾水餃｜用心包好每一顆</h1><section class="hero" aria-label="品牌介紹與六大特色"><svg class="art" viewBox="0 0 941 1150" role="img" aria-label="彩色山東民俗年畫，一家人手工包水餃"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg><h2 class="sr-only">一看就懂的特色</h2><ul class="sr-only"><li>手工擀皮：現在很少人還自己擀皮</li><li>黑豬肉：用料實在、口感更香</li><li>新鮮食材：熟識農家栽種</li><li>大顆水餃：份量飽滿、吃得過癮</li><li>當天現包：新鮮製作、不是提前囤貨</li><li>純正山東味：台灣少見的獨特口味</li></ul></section><div class="order-area"><a class="order group-cta" href="https://line.me/ti/g/DFENGFLWju" aria-label="點此加入LINE群組"><svg class="group-line-icon" viewBox="0 0 72 64" aria-hidden="true"><path fill="#fff7de" d="M36 3C17 3 3 15 3 29c0 13 12 24 28 26l-2 7c-.4 1.2 1.1 1.5 2.2.8C54 51 69 41 69 29 69 15 55 3 36 3Z"/><text x="36" y="36" font-family="Arial,sans-serif" font-size="19" font-weight="900" text-anchor="middle" fill="#087a31">LINE</text></svg><span class="group-cta-copy"><strong>點此加入LINE群組</strong></span><span class="group-cta-arrow" aria-hidden="true">›</span></a></div><section aria-labelledby="video-heading"><h2 id="video-heading" class="sr-only">影片介紹</h2><svg class="art heading-art" viewBox="0 1255 941 65" aria-hidden="true"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg><div class="videos"><div class="video-grid" id="video-list"></div></div></section><footer class="footer"><svg viewBox="14 1578 160 94" aria-hidden="true"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg><div class="footer-mid"><a href="https://youtube.com/@michelange_lo" target="_blank" rel="noopener">創作者作品集 ↗</a><button type="button" id="motion-toggle" aria-pressed="false">暫停動畫</button></div><svg viewBox="766 1578 160 94" aria-hidden="true"><image href="assets/folk-poster.webp" width="941" height="1672"/></svg></footer></main><dialog id="player-dialog" aria-labelledby="player-title"><div class="modal-head"><span id="player-title"></span><button id="close-player" type="button" aria-label="關閉影片">✕</button></div><div id="player-host"></div><a id="youtube-fallback" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></dialog><script>
 const ART='assets/folk-poster.webp';
 const videos=[{id:'Xn4D0e8qfjo',title:'蕾蕾水餃｜大顆飽滿・手工擀皮・山東道地口味',rect:[30,1321,434,259],mode:1},{id:'fcFLug7TBzg',title:'山東老一輩的煮餃智慧',rect:[480,1321,434,259],mode:2}];
 const list=document.querySelector('#video-list'), dialog=document.querySelector('#player-dialog'),host=document.querySelector('#player-host'),fallback=document.querySelector('#youtube-fallback');let trigger=null;
@@ -23,7 +34,7 @@ document.querySelector('#close-player').addEventListener('click',()=>dialog.clos
 const FRAME_B='assets/folk-poster-frame-b.webp';
 const FRAME_MS=850;
 // Only selected small pose changes are shown. All other regions remain in frame A.
-const CEL_PATCHES={0:[[99,92,113,167],[730,92,112,165],[286,500,190,89],[733,298,146,146]],1:[[114,1322,50,80]],2:[[514,1323,62,96]]};
+const CEL_PATCHES={1:[[114,1322,50,80]],2:[[514,1323,62,96]]};
 const mq=matchMedia('(prefers-reduced-motion: reduce)'),toggle=document.querySelector('#motion-toggle');
 let paused=false, surfaces=[], timer=null, isB=false;
 function showFrame(b){
@@ -41,12 +52,14 @@ function run(){
 }
 toggle.addEventListener('click',()=>{
   paused=!paused;
+  document.body.classList.toggle('motion-paused',paused);
   toggle.textContent=paused?'播放動畫':'暫停動畫';
   toggle.setAttribute('aria-pressed',String(paused));
   if(paused)stop();else run();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else run();});
 mq.addEventListener('change',()=>{if(mq.matches)stop();else run();});
+document.body.classList.add('motion-ready');
 const frameB=new Image();
 frameB.onload=()=>{
   for(const c of document.querySelectorAll('.moving')){
